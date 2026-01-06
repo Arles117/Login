@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sitio con Registro, Login y Panel de Admin</title>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(to right, #7b2ff7, #f107a3);
+      color: white;
+      text-align: center;
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .form-box {
+      background: white;
+      color: #333;
+      border-radius: 12px;
+      padding: 40px;
+      width: 320px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+
+    input {
+      width: 90%;
+      padding: 10px;
+      margin: 10px 0;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+
+    button {
+      background: linear-gradient(to right, #7b2ff7, #f107a3);
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    #welcomePage, #adminPage {
+      display: none;
+      padding: 20px;
+    }
+
+    video {
+      width: 80%;
+      margin-top: 20px;
+      border-radius: 10px;
+    }
+
+    table {
+      width: 80%;
+      margin: 20px auto;
+      border-collapse: collapse;
+      background: white;
+      color: #333;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    th, td {
+      border: 1px solid #ccc;
+      padding: 10px;
+    }
+
+    th {
+      background-color: #7b2ff7;
+      color: white;
+    }
+
+    #passwordStrength {
+      font-size: 0.9em;
+      margin-bottom: 10px;
+      font-weight: bold;
+    }
+
+    .low { color: red; }
+    .medium { color: orange; }
+    .high { color: green; }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Formulario de registro -->
+    <div class="form-box" id="registerForm">
+      <h2>Registro</h2>
+      <input type="text" id="regUser" placeholder="Usuario">
+      <input type="password" id="regPass" placeholder="Contraseña" oninput="checkPasswordStrength()">
+      <div id="passwordStrength">Seguridad: -</div>
+      <button onclick="register()">Registrarse</button>
+      <p>¿Ya tienes cuenta? <a href="#" onclick="showLogin()">Inicia sesión</a></p>
+    </div>
+
+    <!-- Formulario de login -->
+    <div class="form-box" id="loginForm" style="display:none;">
+      <h2>Iniciar Sesión</h2>
+      <input type="text" id="loginUser" placeholder="Usuario">
+      <input type="password" id="loginPass" placeholder="Contraseña">
+      <button onclick="login()">Entrar</button>
+      <p>¿No tienes cuenta? <a href="#" onclick="showRegister()">Regístrate</a></p>
+    </div>
+  </div>
+
+  <!-- Página de bienvenida -->
+  <div id="welcomePage">
+    <h1>🎉 ¡Bienvenido a tu cuenta!</h1>
+    <p>Gracias por iniciar sesión. Disfruta del siguiente video:</p>
+    <video controls>
+      <source src="file:///C:/Users/adrim/Documents/League%20of%20Legends/Highlights/15-10_LA1-1620816401_01.webm" type="video/webm">
+      Tu navegador no soporta video HTML5.
+    </video>
+    <br><br>
+    <button onclick="logout()">Cerrar Sesión</button>
+  </div>
+
+  <!-- Panel del administrador -->
+  <div id="adminPage">
+    <h1>👑 Panel del Administrador</h1>
+    <table>
+      <tr><th>Usuario</th><th>Fecha de Registro</th></tr>
+      <tbody id="userTable"></tbody>
+    </table>
+    <button onclick="logout()">Cerrar Sesión</button>
+  </div>
+
+  <script>
+    function showLogin() {
+      document.getElementById('registerForm').style.display = 'none';
+      document.getElementById('loginForm').style.display = 'block';
+    }
+
+    function showRegister() {
+      document.getElementById('loginForm').style.display = 'none';
+      document.getElementById('registerForm').style.display = 'block';
+    }
+
+    // ✅ Verificación de la fuerza de la contraseña
+    function checkPasswordStrength() {
+      const pass = document.getElementById('regPass').value;
+      const strengthText = document.getElementById('passwordStrength');
+      let strength = 'Baja';
+      let className = 'low';
+
+      const hasLetters = /[a-zA-Z]/.test(pass);
+      const hasNumbers = /[0-9]/.test(pass);
+      const hasSymbols = /[^a-zA-Z0-9]/.test(pass);
+
+      if (pass.length >= 8 && hasLetters && hasNumbers && hasSymbols) {
+        strength = 'Alta';
+        className = 'high';
+      } else if (pass.length >= 6 && hasLetters && hasNumbers) {
+        strength = 'Media';
+        className = 'medium';
+      }
+
+      strengthText.innerHTML = `Seguridad: <span class="${className}">${strength}</span>`;
+    }
+
+    // ✅ Registro
+    function register() {
+      const user = document.getElementById('regUser').value;
+      const pass = document.getElementById('regPass').value;
+      if (user === '' || pass === '') {
+        alert('Por favor completa todos los campos.');
+        return;
+      }
+
+      const users = JSON.parse(localStorage.getItem('users')) || [];
+      const exists = users.find(u => u.user === user);
+      if (exists) {
+        alert('El usuario ya existe.');
+        return;
+      }
+
+      const date = new Date().toLocaleString();
+      users.push({ user, pass, date });
+      localStorage.setItem('users', JSON.stringify(users));
+
+      alert('Registro exitoso.');
+      showLogin();
+    }
+
+    // ✅ Login
+    function login() {
+      const user = document.getElementById('loginUser').value;
+      const pass = document.getElementById('loginPass').value;
+      const users = JSON.parse(localStorage.getItem('users')) || [];
+
+      if (user === 'admin' && pass === '1234') {
+        showAdmin();
+        return;
+      }
+
+      const found = users.find(u => u.user === user && u.pass === pass);
+      if (found) {
+        document.querySelector('.container').style.display = 'none';
+        document.getElementById('welcomePage').style.display = 'block';
+      } else {
+        alert('Usuario o contraseña incorrectos.');
+      }
+    }
+
+    // ✅ Mostrar panel del admin
+    function showAdmin() {
+      document.querySelector('.container').style.display = 'none';
+      document.getElementById('adminPage').style.display = 'block';
+
+      const users = JSON.parse(localStorage.getItem('users')) || [];
+      const table = document.getElementById('userTable');
+      table.innerHTML = '';
+      users.forEach(u => {
+        const row = `<tr><td>${u.user}</td><td>${u.date}</td></tr>`;
+        table.innerHTML += row;
+      });
+    }
+
+    // ✅ Cerrar sesión
+    function logout() {
+      document.querySelector('.container').style.display = 'flex';
+      document.getElementById('welcomePage').style.display = 'none';
+      document.getElementById('adminPage').style.display = 'none';
+      document.getElementById('loginForm').style.display = 'none';
+      document.getElementById('registerForm').style.display = 'block';
+    }
+  </script>
+</body>
+</html>
